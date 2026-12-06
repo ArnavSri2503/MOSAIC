@@ -1,0 +1,375 @@
+/**
+ * MOSAIC Window Management Stylesheet
+ * Window frame, titlebar, controls, 8-way resize handles,
+ * edge-snap preview indicator, and Alt+Tab application switcher.
+ */
+
+/* ==========================================================================
+   Window Container & States
+   ========================================================================== */
+.mosaic-window {
+  position: absolute;
+  background: var(--surface-window);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  will-change: transform, left, top, width, height;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.mosaic-window.active-window {
+  border-color: rgba(59, 130, 246, 0.4);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(59, 130, 246, 0.2);
+}
+
+/* Minimized Window */
+.mosaic-window.minimized {
+  opacity: 0;
+  transform: scale(0.85) translateY(20px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.18s ease-in, transform 0.18s ease-in, visibility 0.18s;
+}
+
+/* Maximized Window */
+.mosaic-window.maximized {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.mosaic-window.maximized .resize-handle {
+  display: none !important;
+}
+
+/* Snapped Left / Right */
+.mosaic-window.snapped-left {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+.mosaic-window.snapped-right {
+  border-radius: 0 !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Dragging / Resizing helpers on body */
+body.mosaic-dragging-window,
+body.mosaic-dragging-window * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+body.mosaic-resizing-window,
+body.mosaic-resizing-window * {
+  user-select: none !important;
+}
+
+.mosaic-window.dragging {
+  opacity: 0.95;
+  transition: none !important;
+}
+
+.mosaic-window.resizing {
+  transition: none !important;
+}
+
+/* ==========================================================================
+   Window Titlebar
+   ========================================================================== */
+.window-titlebar {
+  height: 34px;
+  background: var(--surface-titlebar);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 10px;
+  cursor: grab;
+  flex-shrink: 0;
+  transition: background var(--transition-fast);
+}
+
+.window-titlebar:active {
+  cursor: grabbing;
+}
+
+.mosaic-window.active-window .window-titlebar {
+  background: var(--surface-titlebar);
+}
+
+.window-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  pointer-events: none;
+}
+
+.window-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.window-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.window-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.2px;
+}
+
+.mosaic-window.active-window .window-title {
+  color: var(--text-primary);
+}
+
+/* Window Action Controls */
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.win-btn {
+  width: 26px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.win-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.win-btn-close:hover {
+  background: #e11d48;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Window Body
+   ========================================================================== */
+.window-body {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-window);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   8-way Resize Handles
+   ========================================================================== */
+.resize-handle {
+  position: absolute;
+  z-index: 100;
+}
+
+.rh-n {
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 5px;
+  cursor: n-resize;
+}
+
+.rh-s {
+  bottom: 0;
+  left: 6px;
+  right: 6px;
+  height: 5px;
+  cursor: s-resize;
+}
+
+.rh-e {
+  top: 6px;
+  bottom: 6px;
+  right: 0;
+  width: 5px;
+  cursor: e-resize;
+}
+
+.rh-w {
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 5px;
+  cursor: w-resize;
+}
+
+.rh-ne {
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  cursor: ne-resize;
+}
+
+.rh-nw {
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  cursor: nw-resize;
+}
+
+.rh-se {
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  cursor: se-resize;
+}
+
+.rh-sw {
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  cursor: sw-resize;
+}
+
+/* ==========================================================================
+   Window Edge-Snap Preview Indicator
+   ========================================================================== */
+.mosaic-snap-preview {
+  position: absolute;
+  background-color: rgba(59, 130, 246, 0.2);
+  border: 2px solid var(--accent-primary);
+  border-radius: var(--border-radius-md);
+  pointer-events: none;
+  z-index: 999;
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+  transition: all 0.12s ease-out;
+}
+
+/* ==========================================================================
+   Alt + Tab Application Switcher Overlay
+   ========================================================================== */
+.mosaic-alt-tab-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6000;
+  animation: fadeIn 0.12s ease-out;
+}
+
+.alt-tab-container {
+  background: var(--surface-popup);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 18px 24px;
+  max-width: 80vw;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alt-tab-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.alt-tab-list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 6px 2px;
+}
+
+.alt-tab-item {
+  width: 120px;
+  height: 100px;
+  background: var(--bg-secondary);
+  border: 2px solid transparent;
+  border-radius: var(--border-radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  position: relative;
+}
+
+.alt-tab-item:hover {
+  background: var(--bg-hover);
+}
+
+.alt-tab-item.selected {
+  border-color: var(--accent-primary);
+  background: var(--bg-hover);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+}
+
+.alt-tab-icon {
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alt-tab-name {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alt-tab-badge {
+  position: absolute;
+  bottom: 4px;
+  font-size: 9px;
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+  padding: 1px 4px;
+  border-radius: 4px;
+}

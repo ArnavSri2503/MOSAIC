@@ -1,0 +1,15 @@
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Editor temporary files
+.vscode/*.log
+.vscode/.ropeproject/
+.idea/
